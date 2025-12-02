@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试页面</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #001F3F; /* 藏蓝色 */
+            color: white;
+            text-align: center;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        h1 {
+            font-size: 20px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            color: #001F3F;
+            background-color: #00BFFF;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #007FFF;
+        }
+        #countdown {
+            color: #FF4500;
+            font-size: 48px;
+            font-weight: bold;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        #textarea {
+            width: 100%;
+            height: 80px;
+            resize: none;
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        #timeup {
+            display: none;
+            font-size: 36px;
+            color: red;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="content">
+    <!-- 首页面内容 -->
+</div>
+
+<div id="countdown"></div>
+<div id="timeup">时间到</div>
+
+<audio id="timerSound" src="data:audio/wav;base64,UklGRnw0AA... (略)" preload="auto"></audio> <!-- 替换为实际音频文件或使用 base64 数据 -->
+<audio id="timeUpSound" src="data:audio/wav;base64,UklGRn0AA... (略)" preload="auto"></audio> <!-- 替换为实际音频文件或使用 base64 数据 -->
+
+<script>
+    let page = 0;
+    let countdownTimer;
+    let timerSound = document.getElementById('timerSound');
+    let timeUpSound = document.getElementById('timeUpSound');
+
+    function showPage() {
+        const content = document.getElementById('content');
+        const countdownDisplay = document.getElementById('countdown');
+        const timeupDisplay = document.getElementById('timeup');
+
+        content.innerHTML = ''; // 清空内容
+
+        if (page === 0) {
+            // 第一页内容
+            content.innerHTML = `
+                <h1>现在你经过了层层高水平严格选拔之后，<br>要参加一个外企的最后一次面试，<br>你非常渴望能够成功。</h1>
+                <button onclick="nextPage()">现在进入面试环节。</button>
+            `;
+        } 
+        else if (page === 1) {
+            // 第二页内容
+            content.innerHTML = `
+                <h1>请用英文做一个自我介绍，<br>
+                必须答满一分半，<br>
+                你的作答过程将会被全程进行录音录像，<br>
+                请流畅作答，不能中途放弃，<br>
+                否则成绩将不及格，<br>
+                现在有30s的准备时间。</h1>
+            `;
+            setTimeout(() => {
+                startCountdown(30); // 启动倒计时
+            }, 10000); // 10秒后开始倒计时
+        } 
+        else if (page === 2) {
+            // 第三页内容
+            content.innerHTML = `
+                <h1>请开始你的英文自我介绍，<br>
+                必须答满90s，在“噔”的一声后开始作答</h1>
+            `;
+            timeUpSound.play();
+            setTimeout(() => { startCountdown(90); }, 3000); // 3秒后开始倒计时
+        } 
+        else if (page === 3) {
+            // 第四页内容
+            content.innerHTML = `
+                <h1>请你用中文准确指出你在作答中的表现和自身性格上的缺陷，<br>
+                限时1分半</h1>
+                <p>将会根据你的作答的真实性，完整性进行严格评分</p>
+                <textarea id="textarea" placeholder="请输入你的回答..."></textarea>
+            `;
+            document.getElementById('textarea').style.display = 'block';
+            startCountdown(90); // 启动倒计时
+        } 
+        else if (page === 4) {
+            // 第五页内容
+            content.innerHTML = `<h1>面试结束，谢谢参与，成绩会稍后公布！</h1>`;
+            clearInterval(countdownTimer);
+        }
+    }
+
+    function nextPage() {
+        page++;
+        showPage();
+    }
+
+    function startCountdown(seconds) {
+        let timeLeft = seconds;
+        const countdownDisplay = document.getElementById('countdown');
+        const timeupDisplay = document.getElementById('timeup');
+
+        countdownDisplay.textContent = timeLeft;
+
+        countdownTimer = setInterval(() => {
+            timerSound.play(); // 播放倒计时音效
+            timeLeft--;
+            countdownDisplay.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(countdownTimer);
+                timeupDisplay.style.display = 'block';
+                timeUpSound.play(); // 播放时间到音效
+                setTimeout(() => {
+                    timeupDisplay.style.display = 'none';
+                    page++;
+                    showPage();
+                }, 2000); // 2秒后自动进入下一页
+            }
+        }, 1000);
+    }
+
+    showPage(); // 初始化页面
+</script>
+
+</body>
+</html>
